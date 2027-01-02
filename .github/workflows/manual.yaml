@@ -1,0 +1,47 @@
+name: manual workflow
+
+on:
+ push:
+ workflow_dispatch:
+    inputs:
+        python-version:
+            description: 'choose python version'
+            required: true
+            default: '3.12'
+            type: choice
+            options:
+                - '3.11'
+                - '3.12'
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        strategy:
+         matrix:
+            python-version: [3.11, 3.12]
+
+
+        steps:
+            - name: checkout code
+              uses: actions/checkout@v4
+
+            - name: setup python
+              uses: actions/setup-python@v5
+              with:
+                    python-version: ${{ matrix.python-version}}
+
+            - name: install dependencies
+              run: |
+                cd part-2
+                python -m pip install --upgrade pip
+                if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+                
+
+            - name: run tests
+              run: |
+                cd part-2
+                python -m unittest discover 
+
+            - name: notify us of success
+              run: echo "Test passed on python ${{ matrix.python-version}}"
+              if: success() 
